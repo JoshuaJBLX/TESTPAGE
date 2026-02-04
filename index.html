@@ -1,0 +1,1391 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sistema de Asistencia Escolar</title>
+    <script crossorigin src="https://unpkg.com/react@18/umd/react.production.min.js"></script>
+    <script crossorigin src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js"></script>
+    <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Sora:wght@400;600;700&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --primary: #FF6B35;
+            --secondary: #004E89;
+            --accent: #FFD23F;
+            --success: #06D6A0;
+            --danger: #EF476F;
+            --bg: #F7F9FB;
+            --surface: #FFFFFF;
+            --text: #1A2332;
+            --text-light: #6B7280;
+            --border: #E5E7EB;
+        }
+
+        body {
+            font-family: 'Sora', sans-serif;
+            background: var(--bg);
+            color: var(--text);
+            line-height: 1.6;
+        }
+
+        #root {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 2rem;
+        }
+
+        .header {
+            background: linear-gradient(135deg, var(--secondary) 0%, var(--primary) 100%);
+            padding: 2.5rem;
+            border-radius: 20px;
+            margin-bottom: 2rem;
+            box-shadow: 0 10px 40px rgba(255, 107, 53, 0.2);
+        }
+
+        .header h1 {
+            color: white;
+            font-size: 2.5rem;
+            font-weight: 700;
+            margin-bottom: 0.5rem;
+            letter-spacing: -0.02em;
+        }
+
+        .header p {
+            color: rgba(255, 255, 255, 0.9);
+            font-size: 1.1rem;
+        }
+
+        .tabs {
+            display: flex;
+            gap: 1rem;
+            margin-bottom: 2rem;
+            background: var(--surface);
+            padding: 0.5rem;
+            border-radius: 12px;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05);
+        }
+
+        .tab {
+            flex: 1;
+            padding: 1rem 1.5rem;
+            border: none;
+            background: transparent;
+            color: var(--text-light);
+            font-family: 'Sora', sans-serif;
+            font-weight: 600;
+            font-size: 1rem;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .tab:hover {
+            background: var(--bg);
+        }
+
+        .tab.active {
+            background: var(--primary);
+            color: white;
+            box-shadow: 0 4px 12px rgba(255, 107, 53, 0.3);
+        }
+
+        .card {
+            background: var(--surface);
+            border-radius: 16px;
+            padding: 2rem;
+            margin-bottom: 1.5rem;
+            box-shadow: 0 2px 12px rgba(0, 0, 0, 0.06);
+            border: 1px solid var(--border);
+        }
+
+        .card h2 {
+            font-size: 1.5rem;
+            margin-bottom: 1.5rem;
+            color: var(--secondary);
+            font-weight: 700;
+        }
+
+        .form-group {
+            margin-bottom: 1.5rem;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 0.5rem;
+            font-weight: 600;
+            color: var(--text);
+            font-size: 0.95rem;
+        }
+
+        input, select, textarea {
+            width: 100%;
+            padding: 0.875rem 1rem;
+            border: 2px solid var(--border);
+            border-radius: 10px;
+            font-family: 'Sora', sans-serif;
+            font-size: 1rem;
+            transition: all 0.3s ease;
+            background: var(--bg);
+        }
+
+        input:focus, select:focus, textarea:focus {
+            outline: none;
+            border-color: var(--primary);
+            background: white;
+            box-shadow: 0 0 0 3px rgba(255, 107, 53, 0.1);
+        }
+
+        .btn {
+            padding: 0.875rem 1.75rem;
+            border: none;
+            border-radius: 10px;
+            font-family: 'Sora', sans-serif;
+            font-weight: 600;
+            font-size: 1rem;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .btn-primary {
+            background: var(--primary);
+            color: white;
+            box-shadow: 0 4px 12px rgba(255, 107, 53, 0.3);
+        }
+
+        .btn-primary:hover {
+            background: #E85A2A;
+            transform: translateY(-2px);
+            box-shadow: 0 6px 16px rgba(255, 107, 53, 0.4);
+        }
+
+        .btn-secondary {
+            background: var(--secondary);
+            color: white;
+        }
+
+        .btn-secondary:hover {
+            background: #003D6E;
+        }
+
+        .btn-success {
+            background: var(--success);
+            color: white;
+        }
+
+        .btn-danger {
+            background: var(--danger);
+            color: white;
+        }
+
+        .btn-small {
+            padding: 0.5rem 1rem;
+            font-size: 0.875rem;
+        }
+
+        .classroom-list {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+            gap: 1.5rem;
+        }
+
+        .classroom-card {
+            background: linear-gradient(135deg, var(--surface) 0%, var(--bg) 100%);
+            border: 2px solid var(--border);
+            border-radius: 16px;
+            padding: 1.5rem;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .classroom-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 4px;
+            background: linear-gradient(90deg, var(--primary), var(--accent));
+        }
+
+        .classroom-card:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 8px 24px rgba(0, 0, 0, 0.12);
+            border-color: var(--primary);
+        }
+
+        .classroom-card h3 {
+            font-size: 1.25rem;
+            color: var(--secondary);
+            margin-bottom: 0.5rem;
+        }
+
+        .classroom-card p {
+            color: var(--text-light);
+            font-size: 0.9rem;
+            margin-bottom: 1rem;
+        }
+
+        .classroom-stats {
+            display: flex;
+            gap: 1rem;
+            font-family: 'Space Mono', monospace;
+            font-size: 0.875rem;
+        }
+
+        .stat {
+            background: var(--bg);
+            padding: 0.5rem 0.75rem;
+            border-radius: 8px;
+            font-weight: 700;
+        }
+
+        .student-list {
+            list-style: none;
+        }
+
+        .student-item {
+            background: var(--bg);
+            padding: 1.25rem 1.5rem;
+            margin-bottom: 0.75rem;
+            border-radius: 12px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 1rem;
+            border: 2px solid transparent;
+            transition: all 0.3s ease;
+            flex-wrap: wrap;
+        }
+
+        .student-item:hover {
+            border-color: var(--primary);
+            box-shadow: 0 4px 12px rgba(255, 107, 53, 0.1);
+        }
+
+        .student-name {
+            font-weight: 600;
+            color: var(--text);
+        }
+
+        .student-actions {
+            display: flex;
+            gap: 0.5rem;
+        }
+
+        .attendance-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(80px, 1fr));
+            gap: 0.75rem;
+            margin-top: 1rem;
+        }
+
+        .attendance-day {
+            background: var(--bg);
+            border: 2px solid var(--border);
+            border-radius: 10px;
+            padding: 0.75rem;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .attendance-day:hover {
+            transform: scale(1.05);
+        }
+
+        .attendance-day.presente {
+            background: var(--success);
+            border-color: var(--success);
+            color: white;
+        }
+
+        .attendance-day.ausente {
+            background: var(--danger);
+            border-color: var(--danger);
+            color: white;
+        }
+
+        .attendance-day.tardanza {
+            background: var(--accent);
+            border-color: var(--accent);
+            color: var(--text);
+        }
+
+        .date {
+            font-size: 0.75rem;
+            font-family: 'Space Mono', monospace;
+            margin-bottom: 0.25rem;
+        }
+
+        .status {
+            font-size: 0.875rem;
+            font-weight: 600;
+        }
+
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 1.5rem;
+            margin-top: 1.5rem;
+        }
+
+        .stat-card {
+            background: linear-gradient(135deg, var(--surface) 0%, var(--bg) 100%);
+            padding: 1.5rem;
+            border-radius: 12px;
+            border: 2px solid var(--border);
+        }
+
+        .stat-card h3 {
+            font-size: 2rem;
+            font-weight: 700;
+            font-family: 'Space Mono', monospace;
+            margin-bottom: 0.25rem;
+        }
+
+        .stat-card p {
+            color: var(--text-light);
+            font-size: 0.875rem;
+        }
+
+        .stat-card.success h3 { color: var(--success); }
+        .stat-card.danger h3 { color: var(--danger); }
+        .stat-card.warning h3 { color: var(--accent); }
+
+        .progress-bar {
+            background: var(--bg);
+            border-radius: 10px;
+            height: 12px;
+            overflow: hidden;
+            margin-top: 1rem;
+        }
+
+        .progress-fill {
+            height: 100%;
+            background: linear-gradient(90deg, var(--success), var(--primary));
+            transition: width 0.5s ease;
+        }
+
+        .back-btn {
+            margin-bottom: 1.5rem;
+        }
+
+        .empty-state {
+            text-align: center;
+            padding: 3rem;
+            color: var(--text-light);
+        }
+
+        .empty-state svg {
+            width: 100px;
+            height: 100px;
+            margin-bottom: 1rem;
+            opacity: 0.3;
+        }
+
+        @keyframes slideIn {
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        @keyframes slideInRight {
+            from {
+                opacity: 0;
+                transform: translateX(100px);
+            }
+            to {
+                opacity: 1;
+                transform: translateX(0);
+            }
+        }
+
+        .card, .classroom-card, .student-item {
+            animation: slideIn 0.4s ease;
+        }
+
+        .modal {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.5);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 1000;
+        }
+
+        .modal-content {
+            background: white;
+            border-radius: 16px;
+            padding: 2rem;
+            max-width: 500px;
+            width: 90%;
+            max-height: 90vh;
+            overflow-y: auto;
+        }
+    </style>
+</head>
+<body>
+    <div id="root"></div>
+
+    <script type="text/babel">
+        const { useState, useEffect } = React;
+
+        // Crear contexto para compartir attendance entre componentes
+        const AttendanceContext = React.createContext();
+
+        // ============================================
+        // SISTEMA DE ALMACENAMIENTO PERSISTENTE
+        // ============================================
+        // Usa window.storage para guardar datos permanentemente
+        // Los datos NO se borran al actualizar la página
+        
+        const Storage = {
+            // Obtener salones guardados
+            async getClassrooms() {
+                try {
+                    const result = await window.storage.get('classrooms');
+                    return result ? JSON.parse(result.value) : [];
+                } catch {
+                    return [];
+                }
+            },
+
+            // Guardar salones
+            async saveClassrooms(classrooms) {
+                try {
+                    await window.storage.set('classrooms', JSON.stringify(classrooms));
+                    console.log('✅ Salones guardados:', classrooms.length);
+                    return true;
+                } catch (error) {
+                    console.error('❌ Error guardando salones:', error);
+                    return false;
+                }
+            },
+
+            // Obtener estudiantes guardados
+            async getStudents() {
+                try {
+                    const result = await window.storage.get('students');
+                    return result ? JSON.parse(result.value) : [];
+                } catch {
+                    return [];
+                }
+            },
+
+            // Guardar estudiantes
+            async saveStudents(students) {
+                try {
+                    await window.storage.set('students', JSON.stringify(students));
+                    console.log('✅ Estudiantes guardados:', students.length);
+                    return true;
+                } catch (error) {
+                    console.error('❌ Error guardando estudiantes:', error);
+                    return false;
+                }
+            },
+
+            // Obtener registros de asistencia guardados
+            async getAttendance() {
+                try {
+                    const result = await window.storage.get('attendance');
+                    return result ? JSON.parse(result.value) : [];
+                } catch {
+                    return [];
+                }
+            },
+
+            // Guardar registros de asistencia
+            async saveAttendance(attendance) {
+                try {
+                    await window.storage.set('attendance', JSON.stringify(attendance));
+                    console.log('✅ Asistencia guardada:', attendance.length, 'registros');
+                    return true;
+                } catch (error) {
+                    console.error('❌ Error guardando asistencia:', error);
+                    return false;
+                }
+            },
+
+            // Limpiar todos los datos (útil para testing)
+            async clearAll() {
+                try {
+                    await window.storage.delete('classrooms');
+                    await window.storage.delete('students');
+                    await window.storage.delete('attendance');
+                    console.log('✅ Todos los datos eliminados');
+                    return true;
+                } catch (error) {
+                    console.error('❌ Error limpiando datos:', error);
+                    return false;
+                }
+            }
+        };
+
+        function App() {
+            const [activeTab, setActiveTab] = useState('salones');
+            const [classrooms, setClassrooms] = useState([]);
+            const [students, setStudents] = useState([]);
+            const [attendance, setAttendance] = useState([]);
+            const [selectedClassroom, setSelectedClassroom] = useState(null);
+            const [selectedStudent, setSelectedStudent] = useState(null);
+            const [loading, setLoading] = useState(true);
+            const [saveStatus, setSaveStatus] = useState(''); // Estado de guardado
+
+            // Cargar datos al iniciar
+            useEffect(() => {
+                loadData();
+            }, []);
+
+            async function loadData() {
+                setLoading(true);
+                console.log('📂 Cargando datos desde el almacenamiento...');
+                const [loadedClassrooms, loadedStudents, loadedAttendance] = await Promise.all([
+                    Storage.getClassrooms(),
+                    Storage.getStudents(),
+                    Storage.getAttendance()
+                ]);
+                setClassrooms(loadedClassrooms);
+                setStudents(loadedStudents);
+                setAttendance(loadedAttendance);
+                setLoading(false);
+                console.log('✅ Datos cargados:', {
+                    salones: loadedClassrooms.length,
+                    estudiantes: loadedStudents.length,
+                    asistencias: loadedAttendance.length
+                });
+            }
+
+            // Mostrar notificación de guardado
+            function showSaveNotification(message = 'Guardado correctamente') {
+                setSaveStatus(message);
+                setTimeout(() => setSaveStatus(''), 3000);
+            }
+
+            // Funciones para salones
+            async function addClassroom(name, grade) {
+                const newClassroom = {
+                    id: Date.now().toString(),
+                    name,
+                    grade,
+                    createdAt: new Date().toISOString()
+                };
+                const updated = [...classrooms, newClassroom];
+                setClassrooms(updated);
+                await Storage.saveClassrooms(updated);
+                showSaveNotification('✅ Salón creado y guardado');
+            }
+
+            async function deleteClassroom(id) {
+                const updated = classrooms.filter(c => c.id !== id);
+                setClassrooms(updated);
+                await Storage.saveClassrooms(updated);
+                
+                // Eliminar estudiantes del salón
+                const updatedStudents = students.filter(s => s.classroomId !== id);
+                setStudents(updatedStudents);
+                await Storage.saveStudents(updatedStudents);
+                showSaveNotification('✅ Salón eliminado');
+            }
+
+            // Funciones para estudiantes
+            async function addStudent(classroomId, name, code) {
+                const newStudent = {
+                    id: Date.now().toString(),
+                    classroomId,
+                    name,
+                    code,
+                    createdAt: new Date().toISOString()
+                };
+                const updated = [...students, newStudent];
+                setStudents(updated);
+                await Storage.saveStudents(updated);
+                showSaveNotification('✅ Estudiante agregado');
+            }
+
+            async function deleteStudent(id) {
+                const updated = students.filter(s => s.id !== id);
+                setStudents(updated);
+                await Storage.saveStudents(updated);
+                
+                // Eliminar registros de asistencia
+                const updatedAttendance = attendance.filter(a => a.studentId !== id);
+                setAttendance(updatedAttendance);
+                await Storage.saveAttendance(updatedAttendance);
+                showSaveNotification('✅ Estudiante eliminado');
+            }
+
+            // Funciones para asistencia
+            async function markAttendance(studentId, date, status) {
+                // Si status es null, eliminamos el registro
+                if (status === null) {
+                    const updated = attendance.filter(a => 
+                        !(a.studentId === studentId && a.date === date)
+                    );
+                    setAttendance(updated);
+                    await Storage.saveAttendance(updated);
+                    showSaveNotification('✅ Asistencia actualizada');
+                    return;
+                }
+
+                const existing = attendance.find(a => 
+                    a.studentId === studentId && a.date === date
+                );
+
+                let updated;
+                if (existing) {
+                    updated = attendance.map(a =>
+                        a.studentId === studentId && a.date === date
+                            ? { ...a, status }
+                            : a
+                    );
+                } else {
+                    updated = [...attendance, {
+                        id: Date.now().toString(),
+                        studentId,
+                        date,
+                        status
+                    }];
+                }
+                
+                setAttendance(updated);
+                await Storage.saveAttendance(updated);
+                showSaveNotification('✅ Asistencia guardada');
+            }
+
+            function getStudentsByClassroom(classroomId) {
+                return students.filter(s => s.classroomId === classroomId);
+            }
+
+            function getAttendanceByStudent(studentId) {
+                return attendance.filter(a => a.studentId === studentId);
+            }
+
+            // Función para limpiar todos los datos
+            async function clearAllData() {
+                if (confirm('⚠️ ¿Estás seguro de eliminar TODOS los datos?\n\nEsto incluye:\n• Todos los salones\n• Todos los estudiantes\n• Todos los registros de asistencia\n\nEsta acción NO se puede deshacer.')) {
+                    await Storage.clearAll();
+                    setClassrooms([]);
+                    setStudents([]);
+                    setAttendance([]);
+                    setSelectedClassroom(null);
+                    setSelectedStudent(null);
+                    showSaveNotification('🗑️ Todos los datos eliminados');
+                }
+            }
+
+            if (loading) {
+                return (
+                    <div className="empty-state">
+                        <h2>⏳ Cargando datos guardados...</h2>
+                        <p style={{ marginTop: '1rem', color: 'var(--text-light)' }}>
+                            Recuperando información del almacenamiento
+                        </p>
+                    </div>
+                );
+            }
+
+            return (
+                <AttendanceContext.Provider value={{ attendance, markAttendance }}>
+                    <div>
+                        {/* Notificación de guardado */}
+                        {saveStatus && (
+                            <div style={{
+                                position: 'fixed',
+                                top: '20px',
+                                right: '20px',
+                                background: 'var(--success)',
+                                color: 'white',
+                                padding: '1rem 1.5rem',
+                                borderRadius: '10px',
+                                boxShadow: '0 4px 12px rgba(0,0,0,0.15)',
+                                zIndex: 1000,
+                                animation: 'slideIn 0.3s ease',
+                                fontWeight: '600'
+                            }}>
+                                {saveStatus}
+                            </div>
+                        )}
+
+                        <div className="header">
+                            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+                                <div>
+                                    <h1>📚 Sistema de Asistencia Escolar</h1>
+                                    <p>Gestiona salones, estudiantes y registros de asistencia</p>
+                                </div>
+                                <div style={{ textAlign: 'right' }}>
+                                    <div style={{ 
+                                        background: 'rgba(255,255,255,0.2)', 
+                                        padding: '0.5rem 1rem', 
+                                        borderRadius: '8px',
+                                        marginBottom: '0.5rem',
+                                        fontSize: '0.9rem'
+                                    }}>
+                                        💾 <strong>{classrooms.length}</strong> salones • 
+                                        👥 <strong>{students.length}</strong> estudiantes • 
+                                        📊 <strong>{attendance.length}</strong> registros
+                                    </div>
+                                    <button 
+                                        onClick={clearAllData}
+                                        style={{
+                                            background: 'rgba(239, 71, 111, 0.9)',
+                                            color: 'white',
+                                            border: 'none',
+                                            padding: '0.5rem 1rem',
+                                            borderRadius: '6px',
+                                            cursor: 'pointer',
+                                            fontSize: '0.85rem',
+                                            fontWeight: '600',
+                                            fontFamily: 'Sora, sans-serif'
+                                        }}
+                                    >
+                                        🗑️ Limpiar Todos los Datos
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+
+                        {!selectedClassroom && !selectedStudent && (
+                            <>
+                                <div className="tabs">
+                                    <button 
+                                        className={`tab ${activeTab === 'salones' ? 'active' : ''}`}
+                                        onClick={() => setActiveTab('salones')}
+                                    >
+                                        Salones
+                                    </button>
+                                    <button 
+                                        className={`tab ${activeTab === 'reportes' ? 'active' : ''}`}
+                                        onClick={() => setActiveTab('reportes')}
+                                    >
+                                        Reportes
+                                    </button>
+                                </div>
+
+                                {activeTab === 'salones' && (
+                                    <ClassroomsView 
+                                        classrooms={classrooms}
+                                        students={students}
+                                        addClassroom={addClassroom}
+                                        deleteClassroom={deleteClassroom}
+                                        onSelectClassroom={setSelectedClassroom}
+                                    />
+                                )}
+
+                                {activeTab === 'reportes' && (
+                                    <ReportsView 
+                                        classrooms={classrooms}
+                                        students={students}
+                                        attendance={attendance}
+                                    />
+                                )}
+                            </>
+                        )}
+
+                        {selectedClassroom && !selectedStudent && (
+                            <ClassroomDetailView 
+                                classroom={selectedClassroom}
+                                students={getStudentsByClassroom(selectedClassroom.id)}
+                                addStudent={addStudent}
+                                deleteStudent={deleteStudent}
+                                onBack={() => setSelectedClassroom(null)}
+                                onSelectStudent={setSelectedStudent}
+                            />
+                        )}
+
+                        {selectedStudent && (
+                            <StudentAttendanceView 
+                                student={selectedStudent}
+                                attendance={getAttendanceByStudent(selectedStudent.id)}
+                                markAttendance={markAttendance}
+                                onBack={() => setSelectedStudent(null)}
+                            />
+                        )}
+                    </div>
+                </AttendanceContext.Provider>
+            );
+        }
+
+        function ClassroomsView({ classrooms, students, addClassroom, deleteClassroom, onSelectClassroom }) {
+            const [showForm, setShowForm] = useState(false);
+            const [name, setName] = useState('');
+            const [grade, setGrade] = useState('');
+
+            function handleSubmit(e) {
+                e.preventDefault();
+                if (name && grade) {
+                    addClassroom(name, grade);
+                    setName('');
+                    setGrade('');
+                    setShowForm(false);
+                }
+            }
+
+            return (
+                <div>
+                    <div className="card">
+                        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '1.5rem' }}>
+                            <h2>Mis Salones</h2>
+                            <button className="btn btn-primary" onClick={() => setShowForm(!showForm)}>
+                                {showForm ? 'Cancelar' : '+ Nuevo Salón'}
+                            </button>
+                        </div>
+
+                        {showForm && (
+                            <form onSubmit={handleSubmit} style={{ marginBottom: '2rem' }}>
+                                <div className="form-group">
+                                    <label>Nombre del Salón</label>
+                                    <input 
+                                        type="text"
+                                        value={name}
+                                        onChange={(e) => setName(e.target.value)}
+                                        placeholder="Ej: Salón A"
+                                        required
+                                    />
+                                </div>
+                                <div className="form-group">
+                                    <label>Grado</label>
+                                    <input 
+                                        type="text"
+                                        value={grade}
+                                        onChange={(e) => setGrade(e.target.value)}
+                                        placeholder="Ej: 5to Primaria"
+                                        required
+                                    />
+                                </div>
+                                <button type="submit" className="btn btn-primary">
+                                    Crear Salón
+                                </button>
+                            </form>
+                        )}
+                    </div>
+
+                    {classrooms.length === 0 ? (
+                        <div className="empty-state">
+                            <h3>No hay salones creados</h3>
+                            <p>Comienza agregando tu primer salón</p>
+                        </div>
+                    ) : (
+                        <div className="classroom-list">
+                            {classrooms.map(classroom => {
+                                const classroomStudents = students.filter(s => s.classroomId === classroom.id);
+                                return (
+                                    <div key={classroom.id} className="classroom-card">
+                                        <div onClick={() => onSelectClassroom(classroom)}>
+                                            <h3>{classroom.name}</h3>
+                                            <p>{classroom.grade}</p>
+                                            <div className="classroom-stats">
+                                                <span className="stat">
+                                                    👥 {classroomStudents.length} estudiantes
+                                                </span>
+                                            </div>
+                                        </div>
+                                        <div style={{ marginTop: '1rem' }}>
+                                            <button 
+                                                className="btn btn-danger btn-small"
+                                                onClick={(e) => {
+                                                    e.stopPropagation();
+                                                    if (confirm('¿Eliminar este salón y todos sus estudiantes?')) {
+                                                        deleteClassroom(classroom.id);
+                                                    }
+                                                }}
+                                            >
+                                                🗑️ Eliminar
+                                            </button>
+                                        </div>
+                                    </div>
+                                );
+                            })}
+                        </div>
+                    )}
+                </div>
+            );
+        }
+
+        function ClassroomDetailView({ classroom, students, addStudent, deleteStudent, onBack, onSelectStudent }) {
+            const [showForm, setShowForm] = useState(false);
+            const [name, setName] = useState('');
+            const [code, setCode] = useState('');
+
+            function handleSubmit(e) {
+                e.preventDefault();
+                if (name && code) {
+                    addStudent(classroom.id, name, code);
+                    setName('');
+                    setCode('');
+                    setShowForm(false);
+                }
+            }
+
+            return (
+                <div>
+                    <button className="btn btn-secondary back-btn" onClick={onBack}>
+                        ← Volver a Salones
+                    </button>
+
+                    <div className="card">
+                        <h2>{classroom.name} - {classroom.grade}</h2>
+                        <p style={{ color: 'var(--text-light)' }}>
+                            Total de estudiantes: {students.length}
+                        </p>
+                    </div>
+
+                    <div className="card">
+                        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '1.5rem' }}>
+                            <h2>Estudiantes</h2>
+                            <button className="btn btn-primary" onClick={() => setShowForm(!showForm)}>
+                                {showForm ? 'Cancelar' : '+ Agregar Estudiante'}
+                            </button>
+                        </div>
+
+                        {showForm && (
+                            <form onSubmit={handleSubmit} style={{ marginBottom: '2rem' }}>
+                                <div className="form-group">
+                                    <label>Nombre Completo</label>
+                                    <input 
+                                        type="text"
+                                        value={name}
+                                        onChange={(e) => setName(e.target.value)}
+                                        placeholder="Ej: Juan Pérez García"
+                                        required
+                                    />
+                                </div>
+                                <div className="form-group">
+                                    <label>Código de Estudiante</label>
+                                    <input 
+                                        type="text"
+                                        value={code}
+                                        onChange={(e) => setCode(e.target.value)}
+                                        placeholder="Ej: EST001"
+                                        required
+                                    />
+                                </div>
+                                <button type="submit" className="btn btn-primary">
+                                    Agregar Estudiante
+                                </button>
+                            </form>
+                        )}
+
+                        {students.length === 0 ? (
+                            <div className="empty-state">
+                                <p>No hay estudiantes en este salón</p>
+                            </div>
+                        ) : (
+                            <StudentAttendanceList 
+                                students={students}
+                                onSelectStudent={onSelectStudent}
+                                deleteStudent={deleteStudent}
+                            />
+                        )}
+                    </div>
+                </div>
+            );
+        }
+
+        function StudentAttendanceList({ students, onSelectStudent, deleteStudent }) {
+            const today = new Date().toISOString().split('T')[0];
+            
+            return (
+                <div>
+                    <div style={{ 
+                        display: 'flex', 
+                        justifyContent: 'space-between', 
+                        alignItems: 'center',
+                        padding: '1rem',
+                        background: 'var(--bg)',
+                        borderRadius: '10px',
+                        marginBottom: '1rem',
+                        fontWeight: '600'
+                    }}>
+                        <div>Asistencia del día: {new Date(today).toLocaleDateString('es-ES', { 
+                            weekday: 'long', 
+                            year: 'numeric', 
+                            month: 'long', 
+                            day: 'numeric' 
+                        })}</div>
+                    </div>
+
+                    <ul className="student-list">
+                        {students.map(student => (
+                            <StudentAttendanceRow 
+                                key={student.id}
+                                student={student}
+                                today={today}
+                                onSelectStudent={onSelectStudent}
+                                deleteStudent={deleteStudent}
+                            />
+                        ))}
+                    </ul>
+                </div>
+            );
+        }
+
+        function StudentAttendanceRow({ student, today, onSelectStudent, deleteStudent }) {
+            const { attendance, markAttendance } = React.useContext(AttendanceContext);
+            const [localStatus, setLocalStatus] = useState(null);
+
+            // Obtener el estado actual de asistencia
+            useEffect(() => {
+                const record = attendance.find(a => 
+                    a.studentId === student.id && a.date === today
+                );
+                setLocalStatus(record ? record.status : null);
+            }, [attendance, student.id, today]);
+
+            async function handleStatusChange(status) {
+                const newStatus = localStatus === status ? null : status;
+                setLocalStatus(newStatus);
+                if (newStatus) {
+                    await markAttendance(student.id, today, newStatus);
+                } else {
+                    // Si se desmarca, eliminar el registro
+                    await markAttendance(student.id, today, null);
+                }
+            }
+
+            return (
+                <li className="student-item">
+                    <div style={{ flex: 1 }}>
+                        <div className="student-name">{student.name}</div>
+                        <div style={{ fontSize: '0.875rem', color: 'var(--text-light)' }}>
+                            Código: {student.code}
+                        </div>
+                    </div>
+                    
+                    <div style={{ 
+                        display: 'flex', 
+                        gap: '0.75rem', 
+                        alignItems: 'center',
+                        flexWrap: 'wrap'
+                    }}>
+                        {/* Checkbox Presente */}
+                        <label style={{ 
+                            display: 'flex', 
+                            alignItems: 'center', 
+                            gap: '0.5rem',
+                            cursor: 'pointer',
+                            padding: '0.5rem 0.75rem',
+                            background: localStatus === 'presente' ? 'var(--success)' : 'var(--bg)',
+                            color: localStatus === 'presente' ? 'white' : 'var(--text)',
+                            borderRadius: '8px',
+                            fontWeight: '600',
+                            fontSize: '0.875rem',
+                            transition: 'all 0.3s ease',
+                            border: `2px solid ${localStatus === 'presente' ? 'var(--success)' : 'var(--border)'}`
+                        }}>
+                            <input 
+                                type="checkbox"
+                                checked={localStatus === 'presente'}
+                                onChange={() => handleStatusChange('presente')}
+                                style={{ 
+                                    width: '18px', 
+                                    height: '18px',
+                                    cursor: 'pointer'
+                                }}
+                            />
+                            ✅ Presente
+                        </label>
+
+                        {/* Checkbox Tardanza */}
+                        <label style={{ 
+                            display: 'flex', 
+                            alignItems: 'center', 
+                            gap: '0.5rem',
+                            cursor: 'pointer',
+                            padding: '0.5rem 0.75rem',
+                            background: localStatus === 'tardanza' ? 'var(--accent)' : 'var(--bg)',
+                            color: 'var(--text)',
+                            borderRadius: '8px',
+                            fontWeight: '600',
+                            fontSize: '0.875rem',
+                            transition: 'all 0.3s ease',
+                            border: `2px solid ${localStatus === 'tardanza' ? 'var(--accent)' : 'var(--border)'}`
+                        }}>
+                            <input 
+                                type="checkbox"
+                                checked={localStatus === 'tardanza'}
+                                onChange={() => handleStatusChange('tardanza')}
+                                style={{ 
+                                    width: '18px', 
+                                    height: '18px',
+                                    cursor: 'pointer'
+                                }}
+                            />
+                            ⏰ Tardanza
+                        </label>
+
+                        {/* Checkbox Ausente */}
+                        <label style={{ 
+                            display: 'flex', 
+                            alignItems: 'center', 
+                            gap: '0.5rem',
+                            cursor: 'pointer',
+                            padding: '0.5rem 0.75rem',
+                            background: localStatus === 'ausente' ? 'var(--danger)' : 'var(--bg)',
+                            color: localStatus === 'ausente' ? 'white' : 'var(--text)',
+                            borderRadius: '8px',
+                            fontWeight: '600',
+                            fontSize: '0.875rem',
+                            transition: 'all 0.3s ease',
+                            border: `2px solid ${localStatus === 'ausente' ? 'var(--danger)' : 'var(--border)'}`
+                        }}>
+                            <input 
+                                type="checkbox"
+                                checked={localStatus === 'ausente'}
+                                onChange={() => handleStatusChange('ausente')}
+                                style={{ 
+                                    width: '18px', 
+                                    height: '18px',
+                                    cursor: 'pointer'
+                                }}
+                            />
+                            ❌ Ausente
+                        </label>
+
+                        {/* Botones de acción */}
+                        <div style={{ 
+                            display: 'flex', 
+                            gap: '0.5rem',
+                            marginLeft: '0.5rem'
+                        }}>
+                            <button 
+                                className="btn btn-primary btn-small"
+                                onClick={() => onSelectStudent(student)}
+                                title="Ver historial completo"
+                            >
+                                📊
+                            </button>
+                            <button 
+                                className="btn btn-danger btn-small"
+                                onClick={() => {
+                                    if (confirm('¿Eliminar este estudiante?')) {
+                                        deleteStudent(student.id);
+                                    }
+                                }}
+                                title="Eliminar estudiante"
+                            >
+                                🗑️
+                            </button>
+                        </div>
+                    </div>
+                </li>
+            );
+        }
+
+        function StudentAttendanceView({ student, attendance, markAttendance, onBack }) {
+            const [selectedDate, setSelectedDate] = useState(new Date().toISOString().split('T')[0]);
+            const [selectedStatus, setSelectedStatus] = useState('presente');
+
+            // Generar últimos 30 días
+            const days = [];
+            for (let i = 29; i >= 0; i--) {
+                const date = new Date();
+                date.setDate(date.getDate() - i);
+                days.push(date.toISOString().split('T')[0]);
+            }
+
+            function handleMark() {
+                markAttendance(student.id, selectedDate, selectedStatus);
+            }
+
+            // Calcular estadísticas
+            const totalDays = attendance.length;
+            const presente = attendance.filter(a => a.status === 'presente').length;
+            const ausente = attendance.filter(a => a.status === 'ausente').length;
+            const tardanza = attendance.filter(a => a.status === 'tardanza').length;
+            const porcentajeAsistencia = totalDays > 0 ? ((presente / totalDays) * 100).toFixed(1) : 0;
+
+            return (
+                <div>
+                    <button className="btn btn-secondary back-btn" onClick={onBack}>
+                        ← Volver a Estudiantes
+                    </button>
+
+                    <div className="card">
+                        <h2>{student.name}</h2>
+                        <p style={{ color: 'var(--text-light)' }}>Código: {student.code}</p>
+                    </div>
+
+                    <div className="card">
+                        <h2>Registrar Asistencia</h2>
+                        <div className="form-group">
+                            <label>Fecha</label>
+                            <input 
+                                type="date"
+                                value={selectedDate}
+                                onChange={(e) => setSelectedDate(e.target.value)}
+                            />
+                        </div>
+                        <div className="form-group">
+                            <label>Estado</label>
+                            <select value={selectedStatus} onChange={(e) => setSelectedStatus(e.target.value)}>
+                                <option value="presente">✅ Presente</option>
+                                <option value="ausente">❌ Ausente</option>
+                                <option value="tardanza">⏰ Tardanza</option>
+                            </select>
+                        </div>
+                        <button className="btn btn-primary" onClick={handleMark}>
+                            Registrar Asistencia
+                        </button>
+                    </div>
+
+                    <div className="card">
+                        <h2>Estadísticas de Asistencia</h2>
+                        <div className="stats-grid">
+                            <div className="stat-card success">
+                                <h3>{presente}</h3>
+                                <p>Días Presente</p>
+                            </div>
+                            <div className="stat-card danger">
+                                <h3>{ausente}</h3>
+                                <p>Días Ausente</p>
+                            </div>
+                            <div className="stat-card warning">
+                                <h3>{tardanza}</h3>
+                                <p>Tardanzas</p>
+                            </div>
+                            <div className="stat-card">
+                                <h3>{porcentajeAsistencia}%</h3>
+                                <p>Asistencia Total</p>
+                            </div>
+                        </div>
+                        <div className="progress-bar">
+                            <div className="progress-fill" style={{ width: `${porcentajeAsistencia}%` }}></div>
+                        </div>
+                    </div>
+
+                    <div className="card">
+                        <h2>Historial (Últimos 30 días)</h2>
+                        <div className="attendance-grid">
+                            {days.map(day => {
+                                const record = attendance.find(a => a.date === day);
+                                const status = record ? record.status : null;
+                                
+                                return (
+                                    <div 
+                                        key={day}
+                                        className={`attendance-day ${status || ''}`}
+                                        onClick={() => {
+                                            setSelectedDate(day);
+                                            if (status) setSelectedStatus(status);
+                                        }}
+                                    >
+                                        <div className="date">
+                                            {new Date(day).toLocaleDateString('es-ES', { 
+                                                day: '2-digit', 
+                                                month: '2-digit' 
+                                            })}
+                                        </div>
+                                        <div className="status">
+                                            {status === 'presente' && '✅'}
+                                            {status === 'ausente' && '❌'}
+                                            {status === 'tardanza' && '⏰'}
+                                            {!status && '-'}
+                                        </div>
+                                    </div>
+                                );
+                            })}
+                        </div>
+                    </div>
+                </div>
+            );
+        }
+
+        function ReportsView({ classrooms, students, attendance }) {
+            const totalStudents = students.length;
+            const totalAttendance = attendance.length;
+            const presente = attendance.filter(a => a.status === 'presente').length;
+            const ausente = attendance.filter(a => a.status === 'ausente').length;
+            const tardanza = attendance.filter(a => a.status === 'tardanza').length;
+            const avgAttendance = totalAttendance > 0 ? ((presente / totalAttendance) * 100).toFixed(1) : 0;
+
+            return (
+                <div>
+                    <div className="card">
+                        <h2>Resumen General</h2>
+                        <div className="stats-grid">
+                            <div className="stat-card">
+                                <h3>{classrooms.length}</h3>
+                                <p>Salones Activos</p>
+                            </div>
+                            <div className="stat-card">
+                                <h3>{totalStudents}</h3>
+                                <p>Total Estudiantes</p>
+                            </div>
+                            <div className="stat-card success">
+                                <h3>{presente}</h3>
+                                <p>Asistencias</p>
+                            </div>
+                            <div className="stat-card danger">
+                                <h3>{ausente}</h3>
+                                <p>Ausencias</p>
+                            </div>
+                            <div className="stat-card warning">
+                                <h3>{tardanza}</h3>
+                                <p>Tardanzas</p>
+                            </div>
+                            <div className="stat-card">
+                                <h3>{avgAttendance}%</h3>
+                                <p>Asistencia Promedio</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div className="card">
+                        <h2>Reporte por Salón</h2>
+                        {classrooms.map(classroom => {
+                            const classroomStudents = students.filter(s => s.classroomId === classroom.id);
+                            const classroomStudentIds = classroomStudents.map(s => s.id);
+                            const classroomAttendance = attendance.filter(a => classroomStudentIds.includes(a.studentId));
+                            const classroomPresente = classroomAttendance.filter(a => a.status === 'presente').length;
+                            const classroomTotal = classroomAttendance.length;
+                            const classroomAvg = classroomTotal > 0 ? ((classroomPresente / classroomTotal) * 100).toFixed(1) : 0;
+
+                            return (
+                                <div key={classroom.id} style={{ 
+                                    padding: '1rem', 
+                                    background: 'var(--bg)', 
+                                    borderRadius: '10px',
+                                    marginBottom: '1rem'
+                                }}>
+                                    <h3 style={{ marginBottom: '0.5rem' }}>{classroom.name} - {classroom.grade}</h3>
+                                    <div style={{ display: 'flex', gap: '1rem', fontSize: '0.9rem' }}>
+                                        <span>👥 {classroomStudents.length} estudiantes</span>
+                                        <span>📊 {classroomAvg}% asistencia</span>
+                                        <span>✅ {classroomPresente} presentes</span>
+                                    </div>
+                                    <div className="progress-bar" style={{ marginTop: '0.5rem' }}>
+                                        <div className="progress-fill" style={{ width: `${classroomAvg}%` }}></div>
+                                    </div>
+                                </div>
+                            );
+                        })}
+                    </div>
+                </div>
+            );
+        }
+
+        ReactDOM.render(<App />, document.getElementById('root'));
+    </script>
+</body>
+</html>
